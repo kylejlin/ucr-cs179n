@@ -23,7 +23,7 @@ public class MobileCreature : Creature
     public BehaviorState state = BehaviorState.Idle;
 
     private Rigidbody mobileCreatureRB;
-    [SerializeField] protected Animator animator; 
+    [SerializeField] protected Animator animator;
 
     [SerializeField] protected double breedingCooldown = 10;
     [SerializeField] protected double predateCooldown = 0.5f; // how long between damage dealing events. can think of it like its dps. bigger values will require more "fighting"
@@ -75,6 +75,13 @@ public class MobileCreature : Creature
                 //print("Trying to duplicate");
                 tryDuplicate<MobileCreature>(minSpawnSpace, minCMCubedPer);
             }
+        }
+
+        bool forceHunt = true;
+
+        if (forceHunt)
+        {
+            huntingEnergyThreshold = 1000000;
         }
 
         if (energy <= 0)
@@ -225,7 +232,7 @@ public class MobileCreature : Creature
     public void duplicate<T>(Vector3 position, T partner) where T : MobileCreature
     {
         if (parentAquarium == null) { parentAquarium.setBreedingMutex(false); Debug.LogWarning("Could not find Aquarium parent"); return; }
-        if (partner == null) { parentAquarium.setBreedingMutex(false);  return; } //Debug.LogWarning("Could not find breeding partner");
+        if (partner == null) { parentAquarium.setBreedingMutex(false); return; } //Debug.LogWarning("Could not find breeding partner");
         if (!parentAquarium.isInBounds(position)) { parentAquarium.setBreedingMutex(false); return; } //keep w/in aquarium
 
         if (partner != null)
@@ -298,7 +305,7 @@ public class MobileCreature : Creature
 
     public void predate(Creature creature)
     {
-        
+
 
         predateCount += Time.deltaTime;
         if (predateCount < predateCooldown) return;
@@ -312,7 +319,7 @@ public class MobileCreature : Creature
         if (damageDone > maxEnergy) grow(growthRate);
         else grow(growthRate * damageDone / maxEnergy); // it shouldnt grow fast from taking a bunch of tiny bites super fast
     }
-    
+
     /// <summary>
     /// Calculates happiness of MobileCreature from energy level, friends, and decorations in tank
     /// </summary>
@@ -325,12 +332,12 @@ public class MobileCreature : Creature
             happiness += 5;
         }
 
-        Decoration[] decorations = parentAquarium.getAllOfType<Decoration>(); 
+        Decoration[] decorations = parentAquarium.getAllOfType<Decoration>();
         happiness += decorations.Length * 5; //add based on qty of decorations
 
         foreach (Decoration d in decorations) //add based on individual decoration value
         {
-            happiness += d.moneyBonus/2;
+            happiness += d.moneyBonus / 2;
         }
 
         return happiness;
