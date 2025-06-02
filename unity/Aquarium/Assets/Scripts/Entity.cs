@@ -127,5 +127,23 @@ public class Entity : MonoBehaviour
     public int getSellMoney() { return sellMoney; }
     public float getScale() { return transform.localScale.x; }
     public Rarity GetRarity() { return rarity; }
-    public bool isOutlined() { return outline.enabled; }    
+    public bool isOutlined() { return outline.enabled; }
+
+    public Vector3 getClosestPointOnColliders(Vector3 position)
+    {
+        Collider[] allColliders = GetComponentsInChildren<Collider>();
+        if (allColliders.Length == 0) { Debug.LogWarning("No colliders, returning original position"); return position; }
+        Vector3 closest = allColliders[0].ClosestPoint(position);
+        Vector3 temp;
+
+        foreach (Collider c in allColliders)
+        {
+            if (!c.enabled) Debug.LogWarning("Collider disabled, will return original position");
+            temp = c.ClosestPoint(position);
+            if ((temp - position).sqrMagnitude < closest.sqrMagnitude) closest = temp;
+        }
+
+        return closest;
+
+    }
 }
